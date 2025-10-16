@@ -1,0 +1,31 @@
+name: Build Flutter iOS App
+
+on:
+  push:
+    branches: [ main ] # จะ build เมื่อ push ไปที่ branch main
+  workflow_dispatch:   # หรือกดรันเองจากหน้า Actions
+
+jobs:
+  build:
+    runs-on: macos-latest  # ใช้ runner ของ GitHub (macOS จริง)
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 'stable'
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build iOS
+        run: flutter build ios --release --no-codesign
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build
+          path: build/ios/iphoneos/*.app
